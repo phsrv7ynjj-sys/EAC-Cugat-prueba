@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" >
+<meta name="viewport" content="width=device-width,initial-scale=1" >
+<title>Modo interactivo — Toca para comenzar</title>
+<style>
+  html,body{height:100%;margin:0;font-family:system-ui,Segoe UI,Roboto,Arial;background:#020202;color:#fff}
+  .overlay {
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;
+    background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.9));
+    text-align:center;
+    z-index:40;
+  }
+  .msg {max-width:720px;}
+  h1{margin:0 0 8px 0;font-size:1.6rem}
+  p{margin:0 0 12px; color:#ddd}
+  .hint{margin-top:8px; color:#bbb; font-size:0.9rem}
+  /* pantalla sorpresa */
+  .scare { display:none; position:fixed; inset:0; background:black; align-items:center; justify-content:center; z-index:50; }
+  .scare img{max-width:100%; max-height:100%; object-fit:contain; animation:shake 0.35s infinite}
+  @keyframes shake{
+    0%{transform:translateY(0) rotate(0)}
+    25%{transform:translateY(-6px) rotate(-2deg)}
+    50%{transform:translateY(0) rotate(0)}
+    75%{transform:translateY(6px) rotate(2deg)}
+    100%{transform:translateY(0) rotate(0)}
+  }
+  .small-note{position:fixed; bottom:12px; left:12px; color:#aaa; font-size:0.85rem}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="consentOverlay" role="dialog" aria-modal="true">
+  <div class="msg">
+    <h1>Página de prueba</h1>
+    <p>Gracias por participar en esta beta</p>
+    <p class="hint">Toca en cualquier parte para continuar.</p>
+  </div>
+</div>
+
+<div class="scare" id="scareArea" aria-hidden="true">
+  <!-- Sustituye la imagen por un GIF/MP4 aterrador alojado por ti -->
+  <img id="scareImg" src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExcjJ6MTU1a3dpNWdsYjhiYTBmMWYyZjRucWNrNDhnMHY5OTA1eHR3aSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1qj43zb19qDsjLxMao/giphy.gif" alt="imagen">
+</div>
+
+<!-- Audio: reemplaza src por tu archivo .mp3; no se reproducirá hasta que el usuario toque -->
+<audio id="scareAudio" src="sonido-susto.mp3" type="audio/mpeg" preload="auto"></audio>
+
+<div class="small-note">Pulsa para comenzar </div>
+
+<script>
+  const overlay = document.getElementById('consentOverlay');
+  const scareArea = document.getElementById('scareArea');
+  const audio = document.getElementById('scareAudio');
+
+  function startSorpresa() {
+    // ocultar advertencia
+    overlay.style.display = 'none';
+    // mostrar sorpresa
+    scareArea.style.display = 'flex';
+    // intentar fullscreen (opcional)
+    if (scareArea.requestFullscreen) scareArea.requestFullscreen().catch(()=>{});
+    // reproducir audio (la interacción de toque permite que funcione en móviles)
+    audio.currentTime = 0;
+    audio.volume = 0.9; // ajusta si quieres menos volumen
+    audio.play().catch(err => console.warn('No se pudo reproducir el audio:', err));
+  }
+
+  // Interacción: tocar en cualquier parte del overlay
+  overlay.addEventListener('click', startSorpresa, { once:true, passive:true });
+  overlay.addEventListener('touchstart', startSorpresa, { once:true, passive:true });
+</script>
+
+</body>
+</html>
